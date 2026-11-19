@@ -143,12 +143,10 @@ class CitaController
         }
 
         $camposRequeridos = [
-            'id_cliente',
-            'id_estilista',
-            'id_servicio',
-            'fecha',
-            'hora',
-            'estado'
+        'id_estilista',
+        'id_servicio',
+        'fecha',
+        'hora'
         ];
 
         foreach ($camposRequeridos as $campo) {
@@ -171,17 +169,36 @@ class CitaController
             return;
         }
 
-    if (
-        $rol === 'Cliente' &&
-        (int) $datos['id_cliente'] !== $idUsuario
-    ) {
-        http_response_code(403);
+    // El cliente se identifica mediante su sesión.
+// El administrador puede registrar citas para otros clientes.
+if ($rol === 'Cliente') {
+
+    $datos['id_cliente'] = $idUsuario;
+
+} elseif ($rol === 'Administrador') {
+
+    $idCliente = filter_var(
+        $datos['id_cliente'] ?? null,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    if ($idCliente === false) {
+        http_response_code(400);
+
         echo json_encode([
             'estado' => false,
-            'mensaje' => 'No puede crear citas a nombre de otro cliente.'
+            'mensaje' => 'Debe indicar un cliente válido.'
         ]);
+
         return;
     }
+
+    $datos['id_cliente'] = $idCliente;
+}
+
+// Toda cita nueva comienza en estado Programada.
+$datos['estado'] = 'Programada';
 
         try {
             $creado = $this->modelo->crear($datos);

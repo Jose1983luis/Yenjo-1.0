@@ -36,56 +36,139 @@
     <h3 class="titulo-principal text-center">
      Catálogo de Servicios </h3>
      <div class="titulo-linea"></div>
-     <div class="row g-3">
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card shadow-sm delay-1">
-          <img src="../image/manicure.jpeg" class="card-img-top" alt="Uñas decoradas">
-          <div class="card-body">
-            <h5 class="card-title">Manicure Profesional</h5>
-            <p class="card-text">Decoración personalizada y tratamientos spa.</p>
-            <a href="nueva_cita.html" class="btn btn-primary w-100">Agendar</a>
-          </div>
-        </div>
-      </div>
+     
+<div class="row g-3" id="contenedorServicios">
 
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card shadow-sm delay-2">
-          <img src="../image/pedicure.jpeg" class="card-img-top" alt="Pedicure spa">
-          <div class="card-body">
-            <h5 class="card-title">Pedicure Spa</h5>
-            <p class="card-text">Cuidado completo de pies y esmalte duradero.</p>
-            <a href="nueva_cita.html" class="btn btn-primary w-100">Agendar</a>
-          </div>
-        </div>
-      </div>
+  <div class="col-12 text-center py-5">
+    <p class="text-light">Cargando servicios...</p>
+  </div>
 
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card shadow-sm delay-3">
-          <img src="../image/depilacion facial.jpeg" class="card-img-top" alt="Depilación facial">
-          <div class="card-body">
-            <h5 class="card-title">Depilación Facial</h5>
-            <p class="card-text">Resultados suaves y sin irritación.</p>
-            <a href="nueva_cita.html" class="btn btn-primary w-100">Agendar</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-lg-3">
-        <div class="card shadow-sm delay-4">
-          <img src="../image/masajes.jpg" class="card-img-top" alt="Masajes Relajantes">
-          <div class="card-body">
-            <h5 class="card-title">Masajes Relajantes</h5>
-            <p class="card-text">Terapias corporales para aliviar estrés y tensión muscular..</p>
-            <a href="nueva_cita.html" class="btn btn-primary w-100">Agendar</a>
-          </div>
-        </div>
-      </div>
-    </div>
+</div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- Capa centralizada de comunicación con la API -->
 <script src="../js/api.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+    const contenedor = document.getElementById('contenedorServicios');
+
+    // Imágenes correspondientes a los servicios de YENJO.
+    const imagenesServicios = {
+        1: '../image/manicure.jpeg',
+        2: '../image/pedicure.jpeg',
+        3: '../image/depilacion facial.jpeg',
+        4: '../image/masajes.jpg'
+    };
+
+    const formatoPrecio = new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+    });
+
+    function mostrarMensaje(mensaje) {
+        contenedor.innerHTML = '';
+
+        const columna = document.createElement('div');
+        columna.className = 'col-12 text-center py-5';
+
+        const texto = document.createElement('p');
+        texto.className = 'text-light';
+        texto.textContent = mensaje;
+
+        columna.appendChild(texto);
+        contenedor.appendChild(columna);
+    }
+
+    function crearTarjeta(servicio, indice) {
+
+        const columna = document.createElement('div');
+        columna.className = `col-12 col-sm-6 col-lg-3`;
+
+        const tarjeta = document.createElement('div');
+        tarjeta.className = `card shadow-sm delay-${indice + 1} h-100`;
+
+        const imagen = document.createElement('img');
+        imagen.className = 'card-img-top';
+        imagen.src = imagenesServicios[servicio.id_servicio] || '';
+        imagen.alt = servicio.nombre_servicio;
+        imagen.style.height = '220px';
+        imagen.style.objectFit = 'cover';
+
+        const cuerpo = document.createElement('div');
+        cuerpo.className = 'card-body d-flex flex-column';
+
+        const titulo = document.createElement('h5');
+        titulo.className = 'card-title';
+        titulo.textContent = servicio.nombre_servicio;
+
+        const descripcion = document.createElement('p');
+        descripcion.className = 'card-text';
+        descripcion.textContent = servicio.descripcion;
+
+        const precio = document.createElement('p');
+        precio.className = 'fw-bold text-light';
+        precio.textContent = formatoPrecio.format(Number(servicio.precio));
+
+        const duracion = document.createElement('p');
+        duracion.className = 'card-text';
+        duracion.textContent = `Duración: ${servicio.duracion} minutos`;
+
+        const enlace = document.createElement('a');
+        enlace.className = 'btn btn-primary mt-auto';
+        enlace.href = `nueva_cita.html?id_servicio=${encodeURIComponent(servicio.id_servicio)}`;
+        enlace.textContent = 'Agendar';
+
+        cuerpo.appendChild(titulo);
+        cuerpo.appendChild(descripcion);
+        cuerpo.appendChild(precio);
+        cuerpo.appendChild(duracion);
+        cuerpo.appendChild(enlace);
+
+        tarjeta.appendChild(imagen);
+        tarjeta.appendChild(cuerpo);
+        columna.appendChild(tarjeta);
+
+        return columna;
+    }
+
+    try {
+
+        const respuesta = await apiRequest('servicios');
+
+        if (!respuesta.estado || !Array.isArray(respuesta.datos)) {
+            throw new Error('La respuesta de servicios no es válida.');
+        }
+
+        const serviciosActivos = respuesta.datos.filter(
+            servicio => servicio.estado === 'Activo'
+        );
+
+        contenedor.innerHTML = '';
+
+        if (serviciosActivos.length === 0) {
+            mostrarMensaje('Actualmente no hay servicios disponibles.');
+            return;
+        }
+
+        serviciosActivos.forEach((servicio, indice) => {
+            contenedor.appendChild(crearTarjeta(servicio, indice));
+        });
+
+    } catch (error) {
+
+        console.error('Error al cargar el catálogo:', error);
+
+        mostrarMensaje(
+            'No fue posible cargar los servicios. Intenta nuevamente más tarde.'
+        );
+    }
+
+});
+</script>
 
 <footer>
   <small>&copy; 2025 YENJO 1.0 - Soluciones Joyecaemm</small>

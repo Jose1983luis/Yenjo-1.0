@@ -47,35 +47,52 @@
       <h3 class="titulo-seccion text-center">
   Información Personal
 </h3>
-      <form>
-        <div class="row">
-          <div class="col-md-6 mb-3">
+      <form id="formPerfil">
+    <div class="row">
+        <div class="col-md-6 mb-3">
             <label class="form-label">Nombres</label>
-            <input type="text" class="form-control" value="Pepito" required>
-          </div>
-          <div class="col-md-6 mb-3">
+            <input
+                type="text"
+                id="nombre"
+                class="form-control"
+                required>
+        </div>
+
+        <div class="col-md-6 mb-3">
             <label class="form-label">Apellidos</label>
-            <input type="text" class="form-control" value="Pérez" required>
-          </div>
+            <input
+                type="text"
+                id="apellido"
+                class="form-control"
+                required>
         </div>
+    </div>
 
-        <div class="mb-3">
-          <label class="form-label">Correo electrónico</label>
-          <input type="email" class="form-control" value="pepito@correo.com" required>
-        </div>
+    <div class="mb-3">
+        <label class="form-label">Correo electrónico</label>
+        <input
+            type="email"
+            id="correo_electronico"
+            class="form-control"
+            required>
+    </div>
 
-        <div class="mb-3">
-          <label class="form-label">Teléfono</label>
-          <input type="tel" class="form-control" value="+57 300 000 0000" required>
-        </div>
+    <div class="mb-3">
+        <label class="form-label">Teléfono</label>
+        <input
+            type="tel"
+            id="telefono"
+            class="form-control"
+            required>
+    </div>
 
-        <div class="mb-3">
-          <label class="form-label">Dirección</label>
-          <input type="text" class="form-control" value="Calle 123 #45-67" required>
-        </div>
-
-        <button type="submit" class="btn btn-primary w-100">Modificar</button>
-      </form>
+    <button
+        type="submit"
+        id="btnModificarPerfil"
+        class="btn btn-primary w-100">
+        Modificar
+    </button>
+</form>
     </div>
   </div>
   <footer>
@@ -85,6 +102,111 @@
 
 <!-- Capa centralizada de comunicación con la API -->
 <script src="../js/api.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+    const formulario = document.getElementById('formPerfil');
+
+    const campoNombre = document.getElementById('nombre');
+    const campoApellido = document.getElementById('apellido');
+    const campoCorreo = document.getElementById('correo_electronico');
+    const campoTelefono = document.getElementById('telefono');
+
+    const botonModificar = document.getElementById('btnModificarPerfil');
+
+    // ==========================================
+    // CARGAR PERFIL
+    // ==========================================
+
+    async function cargarPerfil() {
+
+        try {
+
+            const respuesta = await apiRequest('perfil');
+
+            if (!respuesta.estado) {
+                throw new Error(respuesta.mensaje);
+            }
+
+            const usuario = respuesta.datos;
+
+            campoNombre.value = usuario.nombre ?? '';
+            campoApellido.value = usuario.apellido ?? '';
+            campoCorreo.value = usuario.correo_electronico ?? '';
+            campoTelefono.value = usuario.telefono ?? '';
+
+            console.log('Perfil cargado correctamente.');
+
+        } catch (error) {
+
+            console.error('Error al cargar el perfil:', error);
+
+            alert(
+                'No fue posible cargar la información del perfil. ' +
+                'Verifica que hayas iniciado sesión.'
+            );
+        }
+    }
+
+    // ==========================================
+    // ACTUALIZAR PERFIL
+    // ==========================================
+
+    formulario.addEventListener('submit', async (evento) => {
+
+        evento.preventDefault();
+
+        const datosPerfil = {
+            nombre: campoNombre.value.trim(),
+            apellido: campoApellido.value.trim(),
+            correo_electronico: campoCorreo.value.trim(),
+            telefono: campoTelefono.value.trim()
+        };
+
+        botonModificar.disabled = true;
+        botonModificar.textContent = 'Guardando...';
+
+        try {
+
+            const respuesta = await apiRequest('perfil', {
+                metodo: 'PUT',
+                datos: datosPerfil
+            });
+
+            if (!respuesta.estado) {
+                throw new Error(respuesta.mensaje);
+            }
+
+            alert('Perfil actualizado correctamente.');
+
+            console.log('Perfil actualizado:', respuesta);
+
+        } catch (error) {
+
+            console.error('Error al actualizar el perfil:', error);
+
+            alert(
+                error.message ||
+                'No fue posible actualizar el perfil.'
+            );
+
+        } finally {
+
+            botonModificar.disabled = false;
+            botonModificar.textContent = 'Modificar';
+        }
+
+    });
+
+    // ==========================================
+    // INICIALIZACIÓN
+    // ==========================================
+
+    await cargarPerfil();
+
+});
+</script>
 
 </body>
 </html>

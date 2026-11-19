@@ -11,6 +11,7 @@ require_once __DIR__ . '/../controllers/DisponibilidadController.php';
 require_once __DIR__ . '/../controllers/CitaController.php';
 require_once __DIR__ . '/../controllers/PagoController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
+require_once __DIR__ . '/../controllers/PerfilController.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 $recurso = $_GET['recurso'] ?? null;
@@ -80,7 +81,18 @@ if ($recurso === 'pagos') {
     }
 }
 
-if ($metodo === 'GET' && $recurso === 'usuarios') {
+// Protección del módulo Perfil.
+if ($recurso === 'perfil') {
+    if (!AutenticacionMiddleware::verificarSesion()) {
+        exit;
+    }
+}
+
+if ($metodo === 'GET' && $recurso === 'estilistas') {
+    $controller = new UsuarioController($conexion);
+    $controller->obtenerEstilistasActivos();
+}
+elseif ($metodo === 'GET' && $recurso === 'usuarios') {
     $controller = new UsuarioController($conexion);
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
@@ -94,7 +106,6 @@ if ($metodo === 'GET' && $recurso === 'usuarios') {
 } elseif ($metodo === 'PUT' && $recurso === 'usuarios') {
     $controller = new UsuarioController($conexion);
     $controller->actualizar((int) $_GET['id']);
-
 } elseif ($metodo === 'DELETE' && $recurso === 'usuarios') {
     $controller = new UsuarioController($conexion);
     $controller->eliminar((int) $_GET['id']);
@@ -113,10 +124,10 @@ if ($metodo === 'GET' && $recurso === 'usuarios') {
 } elseif ($metodo === 'PUT' && $recurso === 'servicios') {
     $controller = new ServicioController($conexion);
     $controller->actualizar((int) $_GET['id']);
-
 } elseif ($metodo === 'DELETE' && $recurso === 'servicios') {
     $controller = new ServicioController($conexion);
     $controller->eliminar((int) $_GET['id']);
+
 } elseif ($metodo === 'GET' && $recurso === 'disponibilidad') {
     $controller = new DisponibilidadController($conexion);
     if (isset($_GET['id'])) {
@@ -194,6 +205,14 @@ if ($metodo === 'GET' && $recurso === 'usuarios') {
 } elseif ($metodo === 'GET' && $recurso === 'dashboard') {
     $controller = new DashboardController($conexion);
     $controller->obtenerResumen();
+
+    } elseif ($metodo === 'GET' && $recurso === 'perfil') {
+    $controller = new PerfilController($conexion);
+    $controller->obtenerPerfil();
+
+    } elseif ($metodo === 'PUT' && $recurso === 'perfil') {
+    $controller = new PerfilController($conexion);
+    $controller->actualizarPerfil();
 
     } else {
         echo json_encode([

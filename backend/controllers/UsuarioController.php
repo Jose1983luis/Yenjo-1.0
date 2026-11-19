@@ -22,6 +22,16 @@ class UsuarioController
         ]);
     }
 
+    public function obtenerEstilistasActivos(): void
+{
+    $estilistas = $this->usuario->obtenerEstilistasActivos();
+
+    echo json_encode([
+        'estado' => true,
+        'datos' => $estilistas
+    ]);
+}
+
     public function obtenerPorId(int $id): void
     {
         $usuario = $this->usuario->obtenerPorId($id);

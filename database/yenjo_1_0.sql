@@ -102,10 +102,10 @@ VALUES
 INSERT INTO servicio
 (nombre_servicio, descripcion, precio, duracion, estado)
 VALUES
-('Manicure', 'Servicio de manicure para cuidado y arreglo de uñas', 35000.00, 60, 'Activo'),
-('Pedicure', 'Servicio de pedicure para cuidado y arreglo de uñas de los pies', 45000.00, 75, 'Activo'),
-('Tinte de cabello', 'Aplicación de tinte para cambio o renovación del color del cabello', 80000.00, 120, 'Activo'),
-('Tratamiento de keratina', 'Tratamiento capilar de keratina para el cuidado y acondicionamiento del cabello', 120000.00, 150, 'Activo');
+('Manicure Profesional', 'Decoración personalizada y tratamientos spa.', 35000.00, 45, 'Activo'),
+('Pedicure Spa', 'Cuidado completo de pies y esmalte duradero.', 45000.00, 40, 'Activo'),
+('Depilación Facial', 'Resultados suaves y sin irritación.', 80000.00, 40, 'Activo'),
+('Masajes Relajantes', 'Terapias corporales para aliviar estrés y tensión muscular.', 120000.00, 100, 'Activo');
 INSERT INTO disponibilidad
 (id_estilista, dia_semana, hora_inicio, hora_fin, estado)
 VALUES

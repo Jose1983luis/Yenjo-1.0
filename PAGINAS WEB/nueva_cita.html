@@ -55,17 +55,12 @@
           <h3 class="titulo-seccion text-center">
               Agendar una Nueva Cita
           </h3>
-          <form>
+          <form id="formNuevaCita">
       <!-- Selección de servicio -->
       <div class="mb-3">
         <label for="servicio" class="form-label fw-semibold">Servicio</label>
         <select id="servicio" class="form-select" required>
-          <option value="">Seleccione un servicio</option>
-          <option value="manicure">Manicure Spa</option>
-          <option value="pedicure">Pedicure Spa</option>
-          <option value="cejas">Diseño de Cejas</option>
-          <option value="maquillaje">Maquillaje </option>
-          <option value="masajes">Masajes Relajantes</option>
+        <option value="">Cargando servicios...</option>
         </select>
       </div>
 
@@ -73,10 +68,7 @@
       <div class="mb-3">
         <label for="profesional" class="form-label fw-semibold">Profesional</label>
         <select id="profesional" class="form-select" required>
-          <option value="">Seleccione un profesional</option>
-          <option value="yennifer">Yennifer Hernández</option>
-          <option value="camila">Camila Restrepo</option>
-          <option value="laura">Laura Pineda</option>
+        <option value="">Cargando profesionales...</option>
         </select>
       </div>
 
@@ -129,6 +121,200 @@
 
 <!-- Capa centralizada de comunicación con la API -->
 <script src="../js/api.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+    const selectorServicio = document.getElementById('servicio');
+    const selectorProfesional = document.getElementById('profesional');
+
+    // Cargar servicios activos desde la API.
+    async function cargarServicios() {
+
+        try {
+            const respuesta = await apiRequest('servicios');
+
+            if (!respuesta.estado || !Array.isArray(respuesta.datos)) {
+                throw new Error('No fue posible obtener los servicios.');
+            }
+
+            selectorServicio.innerHTML =
+                '<option value="">Seleccione un servicio</option>';
+
+            const serviciosActivos = respuesta.datos.filter(
+                servicio => servicio.estado === 'Activo'
+            );
+
+            serviciosActivos.forEach(servicio => {
+
+                const opcion = document.createElement('option');
+
+                opcion.value = servicio.id_servicio;
+                opcion.textContent = servicio.nombre_servicio;
+
+                selectorServicio.appendChild(opcion);
+            });
+
+            if (serviciosActivos.length === 0) {
+                selectorServicio.innerHTML =
+                    '<option value="">No hay servicios disponibles</option>';
+            }
+
+        } catch (error) {
+
+            console.error('Error al cargar servicios:', error);
+
+            selectorServicio.innerHTML =
+                '<option value="">Error al cargar servicios</option>';
+        }
+    }
+
+    // Cargar estilistas activos desde la API.
+    async function cargarProfesionales() {
+
+        try {
+            const respuesta = await apiRequest('estilistas');
+
+            if (!respuesta.estado || !Array.isArray(respuesta.datos)) {
+                throw new Error('No fue posible obtener los profesionales.');
+            }
+
+            selectorProfesional.innerHTML =
+                '<option value="">Seleccione un profesional</option>';
+
+            respuesta.datos.forEach(profesional => {
+
+                const opcion = document.createElement('option');
+
+                opcion.value = profesional.id_usuario;
+                opcion.textContent =
+                    `${profesional.nombre} ${profesional.apellido}`;
+
+                selectorProfesional.appendChild(opcion);
+            });
+
+            if (respuesta.datos.length === 0) {
+                selectorProfesional.innerHTML =
+                    '<option value="">No hay profesionales disponibles</option>';
+            }
+
+        } catch (error) {
+
+            console.error('Error al cargar profesionales:', error);
+
+            selectorProfesional.innerHTML =
+                '<option value="">Error al cargar profesionales</option>';
+        }
+    }
+
+    // Ejecutar ambas consultas.
+    await Promise.all([
+        cargarServicios(),
+        cargarProfesionales()
+    ]);
+
+    // Seleccionar automáticamente el servicio enviado desde la galería.
+      const parametrosURL = new URLSearchParams(window.location.search);
+      const idServicio = parametrosURL.get('id_servicio');
+
+      if (idServicio) {
+
+    const opcionServicio = Array.from(selectorServicio.options).find(
+        opcion => opcion.value === String(idServicio)
+    );
+
+    if (opcionServicio) {
+        selectorServicio.value = opcionServicio.value;
+        console.log('Servicio seleccionado:', opcionServicio.textContent);
+    } else {
+        console.warn('No se encontró el servicio con ID:', idServicio);
+        console.log(
+            'IDs disponibles:',
+            Array.from(selectorServicio.options).map(opcion => opcion.value)
+        );
+    }
+}
+
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const formulario = document.getElementById('formNuevaCita');
+
+    formulario.addEventListener('submit', async (evento) => {
+
+        evento.preventDefault();
+
+        const botonGuardar = formulario.querySelector(
+            'button[type="submit"]'
+        );
+
+        const datosCita = {
+            id_servicio: document.getElementById('servicio').value,
+            id_estilista: document.getElementById('profesional').value,
+            fecha: document.getElementById('fecha').value,
+            hora: document.getElementById('hora').value,
+            observaciones: document.getElementById('observaciones').value.trim()
+        };
+
+        // Evitar envíos incompletos.
+        if (
+            !datosCita.id_servicio ||
+            !datosCita.id_estilista ||
+            !datosCita.fecha ||
+            !datosCita.hora
+        ) {
+            alert('Por favor, completa todos los campos obligatorios.');
+            return;
+        }
+
+        try {
+
+            botonGuardar.disabled = true;
+            botonGuardar.innerHTML = 'Guardando cita...';
+
+            const respuesta = await apiRequest('citas', {
+                metodo: 'POST',
+                datos: datosCita
+            });
+
+            if (respuesta.estado) {
+
+                alert('¡Cita creada correctamente!');
+
+                window.location.href = 'citas.html';
+
+            } else {
+
+                throw new Error(
+                    respuesta.mensaje || 'No fue posible crear la cita.'
+                );
+            }
+
+        } catch (error) {
+
+            console.error('Error al guardar la cita:', error);
+
+            const mensaje =
+                error.respuesta?.mensaje ||
+                error.message ||
+                'Ocurrió un error al registrar la cita.';
+
+            alert(mensaje);
+
+        } finally {
+
+            botonGuardar.disabled = false;
+            botonGuardar.innerHTML =
+                '<i class="bi bi-check-circle me-2"></i>Guardar Cita';
+        }
+
+    });
+
+});
+</script>
 
 </body>
 </html>

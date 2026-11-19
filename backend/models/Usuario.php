@@ -29,6 +29,23 @@ class Usuario
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function obtenerEstilistasActivos(): array
+{
+    $sql = "SELECT
+                id_usuario,
+                nombre,
+                apellido
+            FROM usuario
+            WHERE id_rol = 3
+              AND estado = 'Activo'
+            ORDER BY nombre, apellido";
+
+    $consulta = $this->conexion->prepare($sql);
+    $consulta->execute();
+
+    return $consulta->fetchAll(PDO::FETCH_ASSOC);
+}
+
 public function obtenerPorId(int $id): ?array
 {
     $sql = "SELECT
@@ -130,6 +147,51 @@ public function actualizar(
     ]);
 }
 
+public function correoExisteParaOtroUsuario(string $correo, int $idUsuario): bool
+{
+    $sql = "SELECT id_usuario
+            FROM usuario
+            WHERE correo_electronico = :correo
+              AND id_usuario != :id_usuario
+            LIMIT 1";
+
+    $consulta = $this->conexion->prepare($sql);
+
+    $consulta->execute([
+        ':correo' => $correo,
+        ':id_usuario' => $idUsuario
+    ]);
+
+    return $consulta->fetch(PDO::FETCH_ASSOC) !== false;
+}
+
+public function actualizarPerfil(
+    int $idUsuario,
+    string $nombre,
+    string $apellido,
+    string $correo,
+    string $telefono
+): bool {
+
+    $sql = "UPDATE usuario
+            SET
+                nombre = :nombre,
+                apellido = :apellido,
+                correo_electronico = :correo,
+                telefono = :telefono
+            WHERE id_usuario = :id_usuario";
+
+    $consulta = $this->conexion->prepare($sql);
+
+    return $consulta->execute([
+        ':nombre' => $nombre,
+        ':apellido' => $apellido,
+        ':correo' => $correo,
+        ':telefono' => $telefono,
+        ':id_usuario' => $idUsuario
+    ]);
+}
+
 public function eliminar(int $id): bool
 {
     $sql = "DELETE FROM usuario
@@ -141,5 +203,4 @@ public function eliminar(int $id): bool
         ':id' => $id
     ]);
 }
-
 }
