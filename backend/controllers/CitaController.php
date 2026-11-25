@@ -104,6 +104,90 @@ class CitaController
             'datos' => $cita
         ]);
     }
+    /**
+ * Consulta los horarios disponibles de un estilista
+ * para una fecha y servicio determinados.
+ */
+public function obtenerHorariosDisponibles(): void
+{
+    // Verificar sesión.
+    $usuario = $_SESSION['usuario'] ?? null;
+
+    if (!is_array($usuario) || !isset($usuario['id_usuario'])) {
+        http_response_code(401);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'Debe iniciar sesión para consultar horarios.'
+        ]);
+        return;
+    }
+
+    $rol = $usuario['nombre_rol'] ?? '';
+
+    if (!in_array($rol, ['Administrador', 'Cliente'], true)) {
+        http_response_code(403);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'No tiene permisos para consultar horarios.'
+        ]);
+        return;
+    }
+
+    // Validar parámetros.
+    $idEstilista = filter_input(
+        INPUT_GET,
+        'id_estilista',
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    $idServicio = filter_input(
+        INPUT_GET,
+        'id_servicio',
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    $fecha = $_GET['fecha'] ?? '';
+
+    if (
+        $idEstilista === false || $idEstilista === null ||
+        $idServicio === false || $idServicio === null ||
+        !is_string($fecha)
+    ) {
+        http_response_code(400);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'Debe proporcionar un estilista, servicio y fecha válidos.'
+        ]);
+        return;
+    }
+
+    // Consultar horarios en el modelo.
+    try {
+        $horarios = $this->modelo->obtenerHorariosDisponibles(
+            $idEstilista,
+            $fecha,
+            $idServicio
+        );
+
+        echo json_encode([
+            'estado' => true,
+            'datos' => $horarios
+        ]);
+
+    } catch (PDOException $e) {
+        http_response_code(500);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'No fue posible consultar los horarios disponibles.'
+        ]);
+    }
+}
 
     public function crear(): void
     {

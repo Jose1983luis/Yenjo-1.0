@@ -49,6 +49,17 @@ if (
     }
 }
 
+// Protección de sesión para consultar disponibilidad por estilista y día.
+if (
+    $recurso === 'disponibilidad' &&
+    $metodo === 'GET' &&
+    isset($_GET['id_estilista'], $_GET['dia_semana'])
+) {
+    if (!AutenticacionMiddleware::verificarSesion()) {
+        exit;
+    }
+}
+
 /**
  * Protección de sesión para todas las operaciones de Citas.
  * Los permisos específicos se validarán en CitaController.
@@ -128,6 +139,13 @@ elseif ($metodo === 'GET' && $recurso === 'usuarios') {
     $controller = new ServicioController($conexion);
     $controller->eliminar((int) $_GET['id']);
 
+} elseif (
+    $metodo === 'GET' &&
+    $recurso === 'disponibilidad' &&
+    isset($_GET['id_estilista'], $_GET['dia_semana'])
+) {
+    $controller = new DisponibilidadController($conexion);
+    $controller->obtenerPorEstilistaYDia();
 } elseif ($metodo === 'GET' && $recurso === 'disponibilidad') {
     $controller = new DisponibilidadController($conexion);
     if (isset($_GET['id'])) {
@@ -146,7 +164,14 @@ elseif ($metodo === 'GET' && $recurso === 'usuarios') {
     $controller = new DisponibilidadController($conexion);
     $controller->eliminar((int) $_GET['id']);
 
-} elseif ($metodo === 'GET' && $recurso === 'citas') {
+    } elseif (
+    $metodo === 'GET' &&
+    $recurso === 'citas' &&
+    ($_GET['accion'] ?? '') === 'horarios'
+) {
+    $controller = new CitaController($conexion);
+    $controller->obtenerHorariosDisponibles();
+    } elseif ($metodo === 'GET' && $recurso === 'citas') {
     $controller = new CitaController($conexion);
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];

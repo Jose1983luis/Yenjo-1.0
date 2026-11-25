@@ -11,45 +11,79 @@ class Cita
     }
 
     public function obtenerTodos(): array
-    {
-        $sql = "SELECT * FROM cita ORDER BY id_cita ASC";
-        $stmt = $this->conexion->prepare($sql);
-        $stmt->execute();
+{
+    $sql = "SELECT
+                c.*,
+                s.nombre_servicio,
+                CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
+            FROM cita c
+            INNER JOIN servicio s
+                ON s.id_servicio = c.id_servicio
+            INNER JOIN usuario u
+                ON u.id_usuario = c.id_estilista
+            ORDER BY c.fecha DESC, c.hora DESC";
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    $stmt = $this->conexion->prepare($sql);
+    $stmt->execute();
 
-    public function obtenerPorCliente(int $idCliente): array
-    {
-        $sql = "SELECT *
-                FROM cita
-                WHERE id_cliente = :id_cliente
-                ORDER BY id_cita ASC";
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
-        $stmt = $this->conexion->prepare($sql);
-        $stmt->bindValue(':id_cliente', $idCliente, PDO::PARAM_INT);
-        $stmt->execute();
+public function obtenerPorCliente(int $idCliente): array
+{
+    $sql = "SELECT
+                c.*,
+                s.nombre_servicio,
+                CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
+            FROM cita c
+            INNER JOIN servicio s
+                ON s.id_servicio = c.id_servicio
+            INNER JOIN usuario u
+                ON u.id_usuario = c.id_estilista
+            WHERE c.id_cliente = :id_cliente
+            ORDER BY c.fecha DESC, c.hora DESC";
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    $stmt = $this->conexion->prepare($sql);
+    $stmt->bindValue(':id_cliente', $idCliente, PDO::PARAM_INT);
+    $stmt->execute();
 
-    public function obtenerPorEstilista(int $idEstilista): array
-    {
-        $sql = "SELECT *
-                FROM cita
-                WHERE id_estilista = :id_estilista
-                ORDER BY id_cita ASC";
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
-        $stmt = $this->conexion->prepare($sql);
-        $stmt->bindValue(':id_estilista', $idEstilista, PDO::PARAM_INT);
-        $stmt->execute();
+public function obtenerPorEstilista(int $idEstilista): array
+{
+    $sql = "SELECT
+                c.*,
+                s.nombre_servicio,
+                CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
+            FROM cita c
+            INNER JOIN servicio s
+                ON s.id_servicio = c.id_servicio
+            INNER JOIN usuario u
+                ON u.id_usuario = c.id_estilista
+            WHERE c.id_estilista = :id_estilista
+            ORDER BY c.fecha DESC, c.hora DESC";
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    $stmt = $this->conexion->prepare($sql);
+    $stmt->bindValue(':id_estilista', $idEstilista, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
     public function obtenerPorId(int $id): array|false
     {
-        $sql = "SELECT * FROM cita WHERE id_cita = :id";
+        $sql = "SELECT
+                    c.*,
+                    s.nombre_servicio,
+                    CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
+                FROM cita c
+                INNER JOIN servicio s
+                    ON s.id_servicio = c.id_servicio
+                INNER JOIN usuario u
+                    ON u.id_usuario = c.id_estilista
+                WHERE c.id_cita = :id";
+
         $stmt = $this->conexion->prepare($sql);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -61,17 +95,42 @@ class Cita
         int $idEstilista,
         string $fecha,
         string $hora,
+        int $duracion,
         ?int $idCitaExcluir = null
     ): bool {
+
         $sql = "SELECT COUNT(*)
-                FROM cita
-                WHERE id_estilista = :id_estilista
-                  AND fecha = :fecha
-                  AND hora = :hora
-                  AND estado = 'Programada'";
+                FROM cita c
+                INNER JOIN servicio s
+                    ON s.id_servicio = c.id_servicio
+                WHERE c.id_estilista = :id_estilista
+                AND c.fecha = :fecha
+                AND c.estado IN ('Programada', 'Confirmada')
+                AND c.hora < ADDTIME(
+                        :hora_fin,
+                        '00:00:00'
+                )
+                AND ADDTIME(
+                        c.hora,
+                        SEC_TO_TIME(s.duracion * 60)
+                ) > :hora_inicio";
+
+        $horaInicio = DateTime::createFromFormat('!H:i:s', $hora);
+
+        if (!$horaInicio) {
+            $horaInicio = DateTime::createFromFormat('!H:i', $hora);
+        }
+
+        if (!$horaInicio || $duracion <= 0) {
+            return false;
+        }
+
+        $horaFin = (clone $horaInicio)
+            ->modify("+{$duracion} minutes")
+            ->format('H:i:s');
 
         if ($idCitaExcluir !== null) {
-            $sql .= " AND id_cita <> :id_cita";
+            $sql .= " AND c.id_cita <> :id_cita";
         }
 
         $stmt = $this->conexion->prepare($sql);
@@ -79,7 +138,8 @@ class Cita
         $parametros = [
             ':id_estilista' => $idEstilista,
             ':fecha' => $fecha,
-            ':hora' => $hora
+            ':hora_inicio' => $horaInicio->format('H:i:s'),
+            ':hora_fin' => $horaFin
         ];
 
         if ($idCitaExcluir !== null) {
@@ -303,15 +363,14 @@ if ($this->tieneBloqueoHorario(
     );
 }
 
-        if (
-    $this->existeConflictoHorario(
-        (int) $datos['id_estilista'],
-        $datos['fecha'],
-        $datos['hora']
-    )
-) {
+   if ($this->existeConflictoHorario(
+    $idEstilista,
+    $datos['fecha'],
+    $datos['hora'],
+    (int) $duracion
+)) {
     throw new DomainException(
-        'El estilista ya tiene una cita programada en ese horario.'
+        'El estilista ya tiene una cita programada o confirmada en ese horario.'
     );
 }
         $sql = "INSERT INTO cita
@@ -394,15 +453,16 @@ if ($this->tieneBloqueoHorario(
 
     // Conservar la validación de conflictos horarios existente.
     if ($this->existeConflictoHorario(
-        $idEstilista,
-        $datos['fecha'],
-        $datos['hora'],
-        $id
-    )) {
-        throw new DomainException(
-            'El estilista ya tiene una cita programada en ese horario.'
-        );
-    }
+    $idEstilista,
+    $datos['fecha'],
+    $datos['hora'],
+    (int) $duracion,
+    $id
+)) {
+    throw new DomainException(
+        'El estilista ya tiene una cita programada o confirmada en ese horario.'
+    );
+}
 
     $sql = "UPDATE cita
             SET id_cliente = :id_cliente,
@@ -450,4 +510,145 @@ if ($this->tieneBloqueoHorario(
         ]);
     }
 
+    /**
+ * Obtiene los horarios disponibles de un estilista
+ * para una fecha y servicio determinados.
+ * Genera intervalos de inicio cada 15 minutos.
+ */
+public function obtenerHorariosDisponibles(
+    int $idEstilista,
+    string $fecha,
+    int $idServicio
+): array {
+
+    // Validar fecha.
+    $fechaObjeto = DateTime::createFromFormat('!Y-m-d', $fecha);
+
+    if (
+        !$fechaObjeto ||
+        $fechaObjeto->format('Y-m-d') !== $fecha ||
+        $fecha < date('Y-m-d')
+    ) {
+        return [];
+    }
+
+    // Obtener duración del servicio activo.
+    $sqlServicio = "SELECT duracion
+                    FROM servicio
+                    WHERE id_servicio = :id_servicio
+                      AND estado = 'Activo'";
+
+    $stmtServicio = $this->conexion->prepare($sqlServicio);
+    $stmtServicio->execute([
+        ':id_servicio' => $idServicio
+    ]);
+
+    $duracion = (int) $stmtServicio->fetchColumn();
+
+    if ($duracion <= 0) {
+        return [];
+    }
+
+    // Identificar día de la semana.
+    $diasSemana = [
+        1 => 'Lunes',
+        2 => 'Martes',
+        3 => 'Miércoles',
+        4 => 'Jueves',
+        5 => 'Viernes',
+        6 => 'Sábado',
+        7 => 'Domingo'
+    ];
+
+    $diaSemana = $diasSemana[(int) $fechaObjeto->format('N')];
+
+    // Consultar jornadas disponibles.
+    $sqlDisponibilidad = "SELECT hora_inicio, hora_fin
+                           FROM disponibilidad
+                           WHERE id_estilista = :id_estilista
+                             AND dia_semana = :dia_semana
+                             AND estado = 'Disponible'
+                           ORDER BY hora_inicio ASC";
+
+    $stmtDisponibilidad = $this->conexion->prepare($sqlDisponibilidad);
+    $stmtDisponibilidad->execute([
+        ':id_estilista' => $idEstilista,
+        ':dia_semana' => $diaSemana
+    ]);
+
+    $jornadas = $stmtDisponibilidad->fetchAll(PDO::FETCH_ASSOC);
+
+    $horarios = [];
+
+    foreach ($jornadas as $jornada) {
+
+        $inicio = DateTime::createFromFormat(
+            '!H:i:s',
+            $jornada['hora_inicio']
+        );
+
+        $fin = DateTime::createFromFormat(
+            '!H:i:s',
+            $jornada['hora_fin']
+        );
+
+        if (!$inicio || !$fin) {
+            continue;
+        }
+
+        // Generar candidatos cada 15 minutos.
+        $horaCandidata = clone $inicio;
+
+        while (true) {
+
+            $horaFinCita = (clone $horaCandidata)
+                ->modify("+{$duracion} minutes");
+
+            // La cita completa debe caber en la jornada.
+            if ($horaFinCita > $fin) {
+                break;
+            }
+
+            $hora = $horaCandidata->format('H:i:s');
+
+            // Comprobar disponibilidad y bloqueos.
+            $cumpleHorario = $this->cumpleHorarioDisponible(
+                $idEstilista,
+                $fecha,
+                $hora,
+                $duracion
+            );
+
+            $tieneBloqueo = $this->tieneBloqueoHorario(
+                $idEstilista,
+                $fecha,
+                $hora,
+                $duracion
+            );
+
+            $tieneConflicto = $this->existeConflictoHorario(
+                $idEstilista,
+                $fecha,
+                $hora,
+                $duracion
+            );
+
+            if (
+                $cumpleHorario &&
+                !$tieneBloqueo &&
+                !$tieneConflicto
+            ) {
+                $horarios[] = $horaCandidata->format('H:i');
+            }
+
+            $horaCandidata->modify('+15 minutes');
+        }
+    }
+
+    // Eliminar posibles duplicados y ordenar.
+    $horarios = array_unique($horarios);
+    sort($horarios);
+
+    return array_values($horarios);
+}
 }

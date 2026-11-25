@@ -138,4 +138,36 @@ class Disponibilidad
             ':id' => $id
         ]);
     }
+
+    /**
+ * Obtiene los horarios disponibles de un estilista
+ * para un día específico de la semana.
+ */
+public function obtenerPorEstilistaYDia(
+    int $idEstilista,
+    string $diaSemana
+): array {
+
+    $sql = "SELECT
+                id_disponibilidad,
+                id_estilista,
+                dia_semana,
+                hora_inicio,
+                hora_fin,
+                estado
+            FROM disponibilidad
+            WHERE id_estilista = :id_estilista
+              AND dia_semana = :dia_semana
+              AND estado = 'Disponible'
+            ORDER BY hora_inicio ASC";
+
+    $consulta = $this->conexion->prepare($sql);
+
+    $consulta->execute([
+        ':id_estilista' => $idEstilista,
+        ':dia_semana' => $diaSemana
+    ]);
+
+    return $consulta->fetchAll(PDO::FETCH_ASSOC);
+}
 }

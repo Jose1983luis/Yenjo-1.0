@@ -331,4 +331,81 @@ class DisponibilidadController
             ]);
         }
     }
+
+    /**
+ * Consulta la disponibilidad de un estilista
+ * para un día específico de la semana.
+ */
+public function obtenerPorEstilistaYDia(): void
+{
+    $rol = $this->obtenerRol();
+    $idUsuario = $this->obtenerIdUsuario();
+
+    // Verificar permisos de acceso.
+    if (!in_array($rol, ['Administrador', 'Cliente', 'Estilista'], true)) {
+        $this->responderProhibido(
+            'No tiene permisos para consultar disponibilidades.'
+        );
+        return;
+    }
+
+    $idEstilista = filter_input(
+        INPUT_GET,
+        'id_estilista',
+        FILTER_VALIDATE_INT
+    );
+
+    $diaSemana = $_GET['dia_semana'] ?? '';
+
+    $diasValidos = [
+        'Lunes',
+        'Martes',
+        'Miércoles',
+        'Jueves',
+        'Viernes',
+        'Sábado',
+        'Domingo'
+    ];
+
+    if (!$idEstilista || $idEstilista <= 0 ||
+        !in_array($diaSemana, $diasValidos, true)) {
+
+        http_response_code(400);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'Debe proporcionar un estilista y un día válidos.'
+        ]);
+        return;
+    }
+
+    // El estilista solamente puede consultar sus propios horarios.
+    if ($rol === 'Estilista' && $idUsuario !== $idEstilista) {
+        $this->responderProhibido(
+            'Solo puede consultar su propia disponibilidad.'
+        );
+        return;
+    }
+
+    // Verificar que el profesional exista y sea un estilista activo.
+    if (!$this->disponibilidad->esEstilista($idEstilista)) {
+        http_response_code(404);
+
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => 'El estilista seleccionado no existe o no está activo.'
+        ]);
+        return;
+    }
+
+    $resultado = $this->disponibilidad->obtenerPorEstilistaYDia(
+        $idEstilista,
+        $diaSemana
+    );
+
+    echo json_encode([
+        'estado' => true,
+        'datos' => $resultado
+    ]);
+}
 }

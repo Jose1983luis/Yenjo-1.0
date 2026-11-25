@@ -81,7 +81,12 @@
       <!-- Hora -->
       <div class="mb-3">
         <label for="hora" class="form-label fw-semibold">Hora</label>
-        <input type="time" id="hora" class="form-control" required>
+        <select id="hora" class="form-select" required disabled>
+            <option value="">Seleccione primero servicio, profesional y fecha</option>
+        </select>
+        <small class="text-muted">
+            Los horarios se mostrarán según la disponibilidad de la profesional.
+        </small>
       </div>
 
       <!-- Observaciones -->
@@ -127,6 +132,97 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const selectorServicio = document.getElementById('servicio');
     const selectorProfesional = document.getElementById('profesional');
+    const selectorFecha = document.getElementById('fecha');
+    const selectorHora = document.getElementById('hora');
+
+    // Consultar horarios disponibles según servicio, profesional y fecha.
+    async function cargarHorariosDisponibles() {
+
+    const idServicio = selectorServicio.value;
+    const idEstilista = selectorProfesional.value;
+    const fecha = selectorFecha.value;
+
+    // Limpiar horarios anteriores.
+    selectorHora.innerHTML =
+        '<option value="">Seleccione un horario</option>';
+
+    selectorHora.disabled = true;
+
+    // Verificar que estén seleccionados los tres campos.
+    if (!idServicio || !idEstilista || !fecha) {
+        selectorHora.innerHTML =
+            '<option value="">Seleccione servicio, profesional y fecha</option>';
+        return;
+    }
+
+    try {
+
+        selectorHora.innerHTML =
+            '<option value="">Consultando disponibilidad...</option>';
+
+        const respuesta = await apiRequest('citas', {
+            parametros: {
+                accion: 'horarios',
+                id_estilista: idEstilista,
+                id_servicio: idServicio,
+                fecha: fecha
+            }
+        });
+
+        if (!respuesta.estado || !Array.isArray(respuesta.datos)) {
+            throw new Error(
+                respuesta.mensaje || 'No fue posible consultar los horarios.'
+            );
+        }
+
+        selectorHora.innerHTML =
+            '<option value="">Seleccione un horario</option>';
+
+        if (respuesta.datos.length === 0) {
+
+            selectorHora.innerHTML =
+                '<option value="">No hay horarios disponibles</option>';
+
+            return;
+        }
+
+        respuesta.datos.forEach(horario => {
+
+            const opcion = document.createElement('option');
+
+            opcion.value = horario;
+            opcion.textContent = horario;
+
+            selectorHora.appendChild(opcion);
+        });
+
+        selectorHora.disabled = false;
+
+    } catch (error) {
+
+        console.error('Error al consultar horarios:', error);
+
+        selectorHora.innerHTML =
+            '<option value="">Error al consultar disponibilidad</option>';
+
+    }
+}
+
+// Actualizar horarios cuando cambie algún dato de la cita.
+selectorServicio.addEventListener(
+    'change',
+    cargarHorariosDisponibles
+);
+
+selectorProfesional.addEventListener(
+    'change',
+    cargarHorariosDisponibles
+);
+
+selectorFecha.addEventListener(
+    'change',
+    cargarHorariosDisponibles
+);
 
     // Cargar servicios activos desde la API.
     async function cargarServicios() {
@@ -225,7 +321,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (opcionServicio) {
         selectorServicio.value = opcionServicio.value;
+
         console.log('Servicio seleccionado:', opcionServicio.textContent);
+
+        await cargarHorariosDisponibles();
     } else {
         console.warn('No se encontró el servicio con ID:', idServicio);
         console.log(
