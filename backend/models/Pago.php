@@ -13,7 +13,18 @@ class Pago
 
     public function obtenerTodos(): array
     {
-        $sql = "SELECT * FROM {$this->tabla} ORDER BY id_pago DESC";
+        $sql = "SELECT
+                    p.*,
+                    c.fecha,
+                    c.hora,
+                    s.nombre_servicio,
+                    CONCAT(u.nombre, ' ', u.apellido) AS nombre_cliente
+                FROM {$this->tabla} p
+                INNER JOIN cita c ON c.id_cita = p.id_cita
+                INNER JOIN servicio s ON s.id_servicio = c.id_servicio
+                INNER JOIN usuario u ON u.id_usuario = c.id_cliente
+                ORDER BY p.id_pago DESC";
+
         $consulta = $this->conexion->prepare($sql);
         $consulta->execute();
 
@@ -57,6 +68,41 @@ class Pago
         $consulta = $this->conexion->prepare($sql);
         $consulta->bindValue(':id', $id, PDO::PARAM_INT);
         $consulta->execute();
+
+        return $consulta->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Obtiene una cita perteneciente a un cliente
+     * junto con el precio y nombre del servicio.
+     *
+     * @return array|false
+     */
+    public function obtenerCitaParaPago(
+        int $idCita,
+        int $idCliente
+    ): array|false {
+
+        $sql = "SELECT
+                    c.id_cita,
+                    c.id_cliente,
+                    c.estado AS estado_cita,
+                    s.id_servicio,
+                    s.nombre_servicio,
+                    s.precio
+                FROM cita c
+                INNER JOIN servicio s
+                    ON s.id_servicio = c.id_servicio
+                WHERE c.id_cita = :id_cita
+                AND c.id_cliente = :id_cliente
+                AND s.estado = 'Activo'";
+
+        $consulta = $this->conexion->prepare($sql);
+
+        $consulta->execute([
+            ':id_cita' => $idCita,
+            ':id_cliente' => $idCliente
+        ]);
 
         return $consulta->fetch(PDO::FETCH_ASSOC);
     }

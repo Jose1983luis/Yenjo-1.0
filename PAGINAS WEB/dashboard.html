@@ -37,8 +37,8 @@
 
   <!-- Contenedor principal -->
   <div class="container mt-5 text-center">
-    <h2 class="titulo-principal text-center">
-    Bienvenida, Angelina
+    <h2 id="tituloBienvenida" class="titulo-principal text-center">
+    Cargando...
     </h2>
 
     <div class="row row-cols-1 row-cols-md-2 g-4">
@@ -75,7 +75,7 @@
         </a>
       </div>
 
-      <!-- Opción Citas -->
+            <!-- Opción Citas -->
       <div class="col">
         <a href="citas.html" class="text-decoration-none">
           <div class="card card-dashboard shadow-sm p-4">
@@ -85,7 +85,21 @@
           </div>
         </a>
       </div>
-    </div>
+
+      <!-- Gestión administrativa de pagos -->
+      <div class="col d-none" id="opcionGestionPagos">
+        <a href="gestion_pagos.html" class="text-decoration-none">
+          <div class="card card-dashboard shadow-sm p-4">
+            <i class="bi bi-cash-stack icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">Gestión de Pagos</h5>
+            <p class="card-dashboard-texto small">
+              Administra y confirma los pagos recibidos
+            </p>
+          </div>
+        </a>
+      </div>
+
+    </div> <!-- Aquí termina el contenedor row -->
 
     <!-- Botón cerrar sesión -->
     <div class="mt-5">
@@ -106,6 +120,53 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
+    // Cargar el nombre del usuario autenticado.
+    async function cargarBienvenida() {
+
+      const tituloBienvenida = document.getElementById('tituloBienvenida');
+
+      try {
+
+        const respuesta = await apiRequest('perfil');
+
+        if (
+          respuesta.estado === true &&
+          respuesta.datos &&
+          respuesta.datos.nombre
+        ) {
+
+          tituloBienvenida.textContent =
+            `¡Hola, ${respuesta.datos.nombre}!`;
+
+        } else {
+
+          tituloBienvenida.textContent = '¡Hola!';
+        }
+
+      } catch (error) {
+
+        console.error('Error al cargar el usuario:', error);
+        tituloBienvenida.textContent = '¡Hola!';
+
+      }
+    }
+
+    cargarBienvenida();
+
+  // Mostrar gestión de pagos únicamente al administrador.
+const opcionGestionPagos = document.getElementById('opcionGestionPagos');
+
+apiRequest('dashboard')
+  .then(respuesta => {
+    if (respuesta.estado === true) {
+      opcionGestionPagos.classList.remove('d-none');
+    }
+  })
+  .catch(error => {
+    console.log('La opción de gestión administrativa no está disponible.');
+  });
+
+  // Cerrar sesión.
   const botonCerrarSesion = document.getElementById('btnCerrarSesion');
 
   botonCerrarSesion.addEventListener('click', async function (evento) {

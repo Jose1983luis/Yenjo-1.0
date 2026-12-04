@@ -32,9 +32,10 @@ class Cita
 public function obtenerPorCliente(int $idCliente): array
 {
     $sql = "SELECT
-                c.*,
-                s.nombre_servicio,
-                CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
+            c.*,
+            s.nombre_servicio,
+            s.precio,
+            CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
             FROM cita c
             INNER JOIN servicio s
                 ON s.id_servicio = c.id_servicio

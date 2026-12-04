@@ -80,8 +80,12 @@ if ($recurso === 'pagos') {
 
     if ($rolPago === 'Administrador') {
         // El Administrador puede realizar todas las operaciones.
-    } elseif ($rolPago === 'Cliente' && $metodo === 'GET') {
-        // El Cliente solo puede consultar pagos.
+    } elseif (
+        $rolPago === 'Cliente' &&
+        in_array($metodo, ['GET', 'POST'], true)
+    ) {
+        // El Cliente puede consultar pagos y registrar
+        // pagos pendientes de sus propias citas.
     } else {
         http_response_code(403);
         echo json_encode([

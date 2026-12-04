@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YENJO 1.0 - Gestión de Pagos</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../css/premium.css">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+
+      <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
+        <img src="../image/Logo Angelina.jpeg"
+             width="75"
+             height="55"
+             class="me-2"
+             alt="Logo YENJO">
+        ANGELINA ESTETICA
+      </a>
+
+      <button class="navbar-toggler" type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="dashboard.html">Panel</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="pagos.html">Pagos del cliente</a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="container mt-5 mb-5">
+
+    <h2 class="titulo-principal text-center">
+      <i class="bi bi-cash-stack"></i>
+      Gestión de Pagos
+    </h2>
+
+    <p class="texto-descriptivo text-center mb-4">
+      Consulta los pagos registrados y administra su estado.
+    </p>
+
+    <div id="avisoAdmin" class="alert alert-warning shadow-sm">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      Confirma un pago únicamente después de verificar que el dinero
+      haya sido recibido. El registro de una transferencia no constituye
+      una confirmación bancaria.
+    </div>
+
+    <!-- MENSAJES -->
+    <div id="mensajeEstado" class="mb-3" role="alert"></div>
+
+    <!-- TABLA DE PAGOS -->
+    <div class="card shadow p-3" id="panelTablaPagos">
+
+      <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h4 class="titulo-seccion mb-2">
+          Pagos registrados
+        </h4>
+
+        <button type="button" id="btnActualizar" class="btn btn-primary">
+          <i class="bi bi-arrow-clockwise me-2"></i>
+          Actualizar
+        </button>
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Servicio</th>
+              <th>Fecha de cita</th>
+              <th>Método</th>
+              <th>Valor</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaPagos">
+            <tr>
+              <td colspan="8" class="text-center">
+                Cargando pagos...
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="dashboard.html" class="btn btn-primary">
+        <i class="bi bi-arrow-left me-2"></i>
+        Volver al Panel
+      </a>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <small>&copy; 2025 YENJO 1.0 - Soluciones Joyecaemm</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+      const tablaPagos = document.getElementById('tablaPagos');
+      const mensajeEstado = document.getElementById('mensajeEstado');
+      const btnActualizar = document.getElementById('btnActualizar');
+
+      // Escapar texto para evitar insertar HTML recibido de la API.
+      function escaparHTML(valor) {
+        return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        })[caracter]);
+      }
+
+      // Formatear valores monetarios.
+      function formatoMoneda(valor) {
+        return new Intl.NumberFormat('es-CO', {
+          style: 'currency',
+          currency: 'COP',
+          maximumFractionDigits: 0
+        }).format(Number(valor) || 0);
+      }
+
+      // Formatear fecha de la cita.
+      function formatoFecha(fecha) {
+
+        if (!fecha) {
+          return 'No disponible';
+        }
+
+        const partes = String(fecha).split('-');
+
+        if (partes.length !== 3) {
+          return escaparHTML(fecha);
+        }
+
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      }
+
+      // Mostrar mensajes.
+      function mostrarMensaje(texto, tipo = 'info') {
+        mensajeEstado.innerHTML = `
+          <div class="alert alert-${tipo}" role="alert">
+            ${escaparHTML(texto)}
+          </div>
+        `;
+      }
+
+      // Construir etiqueta del estado.
+      function etiquetaEstado(estado) {
+
+        const estilos = {
+          'Pendiente': 'bg-warning text-dark',
+          'Pagado': 'bg-success',
+          'Reembolsado': 'bg-secondary'
+        };
+
+        const estilo = estilos[estado] || 'bg-dark';
+
+        return `
+          <span class="badge ${estilo}">
+            ${escaparHTML(estado)}
+          </span>
+        `;
+      }
+
+      // Consultar pagos.
+      async function cargarPagos() {
+
+        tablaPagos.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center">
+              <div class="spinner-border spinner-border-sm me-2"></div>
+              Consultando pagos...
+            </td>
+          </tr>
+        `;
+
+        mensajeEstado.innerHTML = '';
+
+        try {
+
+          const respuesta = await apiRequest('pagos', {
+            parametros: {
+              vista: 'admin'
+            }
+          });
+
+          if (respuesta.estado !== true) {
+            throw new Error(
+              respuesta.mensaje || 'No fue posible consultar los pagos.'
+            );
+          }
+
+          const pagos = respuesta.datos || [];
+
+          if (pagos.length === 0) {
+            tablaPagos.innerHTML = `
+              <tr>
+                <td colspan="8" class="text-center">
+                  No hay pagos registrados.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          tablaPagos.innerHTML = pagos.map(pago => {
+
+            const botonConfirmar = pago.estado === 'Pendiente'
+              ? `
+                <button type="button"
+                        class="btn btn-success btn-sm btn-confirmar"
+                        data-id="${Number(pago.id_pago)}">
+                  <i class="bi bi-check-circle me-1"></i>
+                  Confirmar
+                </button>
+              `
+              : '<span class="text-muted">Sin acciones</span>';
+
+            return `
+              <tr>
+                <td>${escaparHTML(pago.id_pago)}</td>
+                <td>${escaparHTML(pago.nombre_cliente || 'No disponible')}</td>
+                <td>${escaparHTML(pago.nombre_servicio || 'No disponible')}</td>
+                <td>
+                  ${formatoFecha(pago.fecha)}
+                  <br>
+                  <small class="text-muted">
+                    ${escaparHTML(pago.hora || '')}
+                  </small>
+                </td>
+                <td>${escaparHTML(pago.metodo_pago)}</td>
+                <td>${formatoMoneda(pago.valor)}</td>
+                <td>${etiquetaEstado(pago.estado)}</td>
+                <td>${botonConfirmar}</td>
+              </tr>
+            `;
+
+          }).join('');
+
+        } catch (error) {
+
+        if (error.message.includes('No tiene permisos')) {
+
+          document.getElementById('avisoAdmin').classList.add('d-none');
+          document.getElementById('panelTablaPagos').classList.add('d-none');
+
+          mostrarMensaje(
+            'Acceso restringido. Esta sección está disponible únicamente para el Administrador.',
+            'danger'
+          );
+
+          return;
+        }
+
+        tablaPagos.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center text-danger">
+              No fue posible cargar los pagos.
+            </td>
+          </tr>
+        `;
+
+        mostrarMensaje(error.message, 'danger');
+      }
+      }
+
+      // Confirmar pago manualmente.
+      async function confirmarPago(idPago, boton) {
+
+        const confirmacion = window.confirm(
+          '¿Confirmas que verificaste la recepción del dinero y deseas marcar este pago como Pagado?'
+        );
+
+        if (!confirmacion) {
+          return;
+        }
+
+        boton.disabled = true;
+        boton.innerHTML = `
+          <span class="spinner-border spinner-border-sm"></span>
+          Procesando...
+        `;
+
+        try {
+
+          // Consultar nuevamente el pago para obtener sus datos actuales.
+          const consulta = await apiRequest('pagos', {
+            parametros: {
+              id: idPago
+            }
+          });
+
+          if (consulta.estado !== true || !consulta.datos) {
+            throw new Error('No fue posible consultar el pago seleccionado.');
+          }
+
+          const pago = consulta.datos;
+
+          if (pago.estado !== 'Pendiente') {
+            throw new Error('Este pago ya no se encuentra pendiente.');
+          }
+
+          // Actualizar el estado conservando los demás datos.
+          const respuesta = await apiRequest('pagos', {
+            metodo: 'PUT',
+            parametros: {
+              id: idPago
+            },
+            datos: {
+              id_cita: pago.id_cita,
+              valor: pago.valor,
+              fecha_pago: pago.fecha_pago,
+              metodo_pago: pago.metodo_pago,
+              estado: 'Pagado'
+            }
+          });
+
+          if (respuesta.estado !== true) {
+            throw new Error(
+              respuesta.mensaje || 'No fue posible confirmar el pago.'
+            );
+          }
+
+          mostrarMensaje('El pago fue confirmado correctamente.', 'success');
+
+          await cargarPagos();
+
+        } catch (error) {
+
+          mostrarMensaje(error.message, 'danger');
+
+          boton.disabled = false;
+          boton.innerHTML = `
+            <i class="bi bi-check-circle me-1"></i>
+            Confirmar
+          `;
+        }
+      }
+
+      // Evento para los botones de confirmación.
+      tablaPagos.addEventListener('click', function (evento) {
+
+        const boton = evento.target.closest('.btn-confirmar');
+
+        if (!boton) {
+          return;
+        }
+
+        const idPago = Number(boton.dataset.id);
+
+        if (Number.isInteger(idPago) && idPago > 0) {
+          confirmarPago(idPago, boton);
+        }
+      });
+
+      // Actualizar listado.
+      btnActualizar.addEventListener('click', cargarPagos);
+
+      // Carga inicial.
+      cargarPagos();
+
+    });
+
+  </script>
+
+</body>
+</html>

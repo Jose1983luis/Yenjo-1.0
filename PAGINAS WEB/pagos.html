@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,103 +8,401 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="../css/premium.css">
-  
 </head>
+
 <body>
   <!-- NAVBAR GLOBAL -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-  <div class="container-fluid">
-    <a class="navbar-brand d-flex align-items-center" href="galeria.html">
-  <img src="../image/Logo Angelina.jpeg"
-     width="75"
-     height="55"
-     class="me-2">
-  ANGELINA ESTETICA
-</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="galeria.html">Inicio</a></li>
-        <li class="nav-item"><a class="nav-link" href="perfil.html">Perfil</a></li>
-        <li class="nav-item"><a class="nav-link" href="dashboard.html">Panel</a></li>
-        <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
-        <li class="nav-item"><a class="nav-link" href="login.html">Inicio de Sesión</a></li>
-      </ul>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="galeria.html">
+        <img src="../image/Logo Angelina.jpeg"
+             width="75"
+             height="55"
+             class="me-2"
+             alt="Logo Angelina Estética">
+        ANGELINA ESTETICA
+      </a>
+
+      <button class="navbar-toggler" type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="galeria.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="perfil.html">Perfil</a></li>
+          <li class="nav-item"><a class="nav-link" href="dashboard.html">Panel</a></li>
+          <li class="nav-item"><a class="nav-link" href="contacto.html">Contacto</a></li>
+          <li class="nav-item"><a class="nav-link" href="login.html">Inicio de Sesión</a></li>
+        </ul>
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
 
-  <!-- Contenedor principal -->
-   <h2 class="titulo-principal">
+  <!-- TÍTULO -->
+  <h2 class="titulo-principal">
     <i class="bi bi-credit-card"></i> Métodos de Pago
-</h2>
-  <div class="container mt-5">
+  </h2>
+
+  <div class="container mt-5 mb-5">
     <div class="card shadow p-4 mx-auto" style="max-width: 600px;">
-      <h3 class="titulo-seccion">
-  Selecciona tu Método de Pago
-    </h3>
-    <p class="texto-descriptivo">
-       Selecciona tu método de pago preferido para finalizar la reserva del servicio.
-    </p>
 
-    <form>
-        <!-- Opciones de pago -->
-        <div class="mb-3">
+      <h3 class="titulo-seccion">Selecciona tu Método de Pago</h3>
 
-  <!-- Nequi -->
-  <div class="form-check metodo-pago p-3 mb-3">
-    <input class="form-check-input me-3" type="radio" name="metodoPago" id="nequi">
-    <i class="bi bi-phone-fill text-warning fs-4 me-3"></i>
-    <label class="form-check-label" for="nequi">
-      <strong>Nequi</strong> – Pago rápido desde tu celular.
-    </label>
-  </div>
+      <p class="texto-descriptivo">
+        Selecciona la cita que deseas pagar y el método de pago que prefieras.
+      </p>
 
-  <!-- Daviplata -->
-  <div class="form-check metodo-pago p-3 mb-3">
-    <input class="form-check-input me-3" type="radio" name="metodoPago" id="daviplata">
-    <i class="bi bi-wallet2 text-warning fs-4 me-3"></i>
-    <label class="form-check-label" for="daviplata">
-      <strong>Daviplata</strong> – Transfiere de forma segura.
-    </label>
-  </div>
+      <!-- Mensajes -->
+      <div id="mensajePago" class="alert d-none" role="alert"></div>
 
-  <!-- PSE -->
-  <div class="form-check metodo-pago p-3 mb-3">
-    <input class="form-check-input me-3" type="radio" name="metodoPago" id="pse">
-    <i class="bi bi-bank text-warning fs-4 me-3"></i>
-    <label class="form-check-label" for="pse">
-      <strong>PSE</strong> – Pago en línea con tu banco.
-    </label>
-  </div>
+      <!-- FORMULARIO -->
+      <form id="formularioPago">
 
-  <!-- Efectivo -->
-  <div class="form-check metodo-pago p-3 mb-3">
-    <input class="form-check-input me-3" type="radio" name="metodoPago" id="efectivo">
-    <i class="bi bi-cash-coin text-warning fs-4 me-3"></i>
-    <label class="form-check-label" for="efectivo">
-      <strong>Efectivo</strong> – Paga al momento del servicio.
-    </label>
+        <!-- Selección de cita -->
+        <div class="mb-4">
+          <label for="citaSeleccionada" class="form-label fw-bold">
+            Selecciona tu cita
+          </label>
+
+          <select class="form-select" id="citaSeleccionada" required>
+            <option value="">Cargando citas...</option>
+          </select>
+
+          <div class="alert mt-3 mb-3 d-flex align-items-start"
+     style="background-color: #29251b;
+            border: 1px solid #d4af37;
+            color: #ffffff;
+            border-radius: 8px;">
+
+  <i class="bi bi-info-circle-fill me-2 mt-1"
+     style="color: #d4af37; font-size: 1.2rem;"></i>
+
+  <div>
+    <strong style="color: #e6c45a;">
+      Importante:
+    </strong>
+    <span>
+      Aquí solo aparecen citas programadas o confirmadas
+      que todavía no tienen un pago registrado.
+    </span>
   </div>
 </div>
+        </div>
 
-        <!-- Botón confirmar -->
-        <button type="submit" class="btn btn-primary w-100">Confirmar Pago</button>
+        <!-- Información de la cita -->
+        <div id="resumenCita" class="card bg-light p-3 mb-4 d-none">
+          <h5 class="mb-3">Resumen de la cita</h5>
+
+          <p class="mb-2">
+            <strong>Servicio:</strong>
+            <span id="nombreServicio">-</span>
+          </p>
+
+          <p class="mb-2">
+            <strong>Estilista:</strong>
+            <span id="nombreEstilista">-</span>
+          </p>
+
+          <p class="mb-2">
+            <strong>Fecha:</strong>
+            <span id="fechaCita">-</span>
+          </p>
+
+          <p class="mb-2">
+            <strong>Hora:</strong>
+            <span id="horaCita">-</span>
+          </p>
+
+          <hr>
+
+          <h5 class="mb-0">
+            Valor del servicio:
+            <span id="valorCita" class="text-success">$0</span>
+          </h5>
+        </div>
+
+        <!-- Métodos de pago -->
+        <div class="mb-3">
+          <label class="form-label fw-bold">Método de pago</label>
+
+          <!-- Nequi -->
+          <div class="form-check metodo-pago p-3 mb-3">
+            <input class="form-check-input me-3"
+                   type="radio"
+                   name="metodoPago"
+                   id="nequi"
+                   value="Nequi"
+                   required>
+
+            <i class="bi bi-phone-fill text-warning fs-4 me-3"></i>
+
+            <label class="form-check-label" for="nequi">
+              <strong>Nequi</strong> – Pago mediante transferencia desde tu celular.
+            </label>
+          </div>
+
+          <!-- Daviplata -->
+          <div class="form-check metodo-pago p-3 mb-3">
+            <input class="form-check-input me-3"
+                   type="radio"
+                   name="metodoPago"
+                   id="daviplata"
+                   value="Daviplata">
+
+            <i class="bi bi-wallet2 text-warning fs-4 me-3"></i>
+
+            <label class="form-check-label" for="daviplata">
+              <strong>Daviplata</strong> – Transfiere de forma sencilla.
+            </label>
+          </div>
+
+          <!-- Efectivo -->
+          <div class="form-check metodo-pago p-3 mb-3">
+            <input class="form-check-input me-3"
+                   type="radio"
+                   name="metodoPago"
+                   id="efectivo"
+                   value="Efectivo">
+
+            <i class="bi bi-cash-coin text-warning fs-4 me-3"></i>
+
+            <label class="form-check-label" for="efectivo">
+              <strong>Efectivo</strong> – Paga al momento del servicio.
+            </label>
+          </div>
+        </div>
+
+        <!-- Información -->
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          Al registrar tu solicitud, el pago quedará en estado
+          <strong>Pendiente</strong> hasta que sea verificado por el administrador.
+        </div>
+
+        <!-- Botón -->
+        <button type="submit" id="btnConfirmarPago"
+                class="btn btn-primary w-100">
+          <i class="bi bi-check-circle"></i> Registrar Pago
+        </button>
+
       </form>
     </div>
   </div>
 
-  <!-- Footer -->
+  <!-- FOOTER -->
   <footer>
     <small>&copy; 2025 YENJO 1.0 - Soluciones Joyecaemm</small>
-</footer>
+  </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
 
-<!-- Capa centralizada de comunicación con la API -->
-<script src="../js/api.js"></script>
+  <script>
+    const formularioPago = document.getElementById('formularioPago');
+    const selectorCita = document.getElementById('citaSeleccionada');
+    const resumenCita = document.getElementById('resumenCita');
+    const mensajePago = document.getElementById('mensajePago');
+    const btnConfirmarPago = document.getElementById('btnConfirmarPago');
 
+    let citasDisponibles = [];
+
+    function mostrarMensaje(mensaje, tipo) {
+      mensajePago.textContent = mensaje;
+      mensajePago.className = `alert alert-${tipo}`;
+    }
+
+    function ocultarMensaje() {
+      mensajePago.textContent = '';
+      mensajePago.className = 'alert d-none';
+    }
+
+    function formatearFecha(fecha) {
+      if (!fecha) return '-';
+
+      const partes = fecha.substring(0, 10).split('-');
+
+      if (partes.length !== 3) return fecha;
+
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function formatearValor(valor) {
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(Number(valor) || 0);
+    }
+
+    function mostrarResumen(cita) {
+      if (!cita) {
+        resumenCita.classList.add('d-none');
+        return;
+      }
+
+      document.getElementById('nombreServicio').textContent =
+        cita.nombre_servicio || '-';
+
+      document.getElementById('nombreEstilista').textContent =
+        cita.nombre_estilista || '-';
+
+      document.getElementById('fechaCita').textContent =
+        formatearFecha(cita.fecha);
+
+      document.getElementById('horaCita').textContent =
+        cita.hora || '-';
+
+      document.getElementById('valorCita').textContent =
+        formatearValor(cita.precio);
+
+      resumenCita.classList.remove('d-none');
+    }
+
+    async function cargarCitasDisponibles(mostrarAvisoSinCitas = true) {
+      selectorCita.innerHTML =
+        '<option value="">Cargando citas...</option>';
+
+      try {
+        const [respuestaCitas, respuestaPagos] = await Promise.all([
+          apiRequest('citas'),
+          apiRequest('pagos')
+        ]);
+
+        if (!respuestaCitas.estado || !respuestaPagos.estado) {
+          throw new Error('No fue posible consultar tus citas y pagos.');
+        }
+
+        const citas = respuestaCitas.datos || [];
+        const pagos = respuestaPagos.datos || [];
+
+        const citasConPago = new Set(
+          pagos.map(pago => Number(pago.id_cita))
+        );
+
+        citasDisponibles = citas.filter(cita =>
+          ['Programada', 'Confirmada'].includes(cita.estado) &&
+          !citasConPago.has(Number(cita.id_cita))
+        );
+
+        selectorCita.innerHTML =
+          '<option value="">Selecciona una cita</option>';
+
+        if (citasDisponibles.length === 0) {
+          selectorCita.innerHTML =
+            '<option value="">No tienes citas pendientes de pago</option>';
+
+          if (mostrarAvisoSinCitas) {
+          mostrarMensaje(
+            'No hay citas disponibles para registrar un pago.',
+            'info'
+          );
+        }
+
+          btnConfirmarPago.disabled = true;
+          mostrarResumen(null);
+          return;
+        }
+
+        citasDisponibles.forEach(cita => {
+          const opcion = document.createElement('option');
+
+          opcion.value = cita.id_cita;
+
+          opcion.textContent =
+            `${cita.nombre_servicio} - ${formatearFecha(cita.fecha)} - ${formatearValor(cita.precio)}`;
+
+          selectorCita.appendChild(opcion);
+        });
+
+        btnConfirmarPago.disabled = false;
+
+      } catch (error) {
+        selectorCita.innerHTML =
+          '<option value="">No fue posible cargar las citas</option>';
+
+        mostrarMensaje(
+          error.message || 'Error al consultar la información.',
+          'danger'
+        );
+
+        btnConfirmarPago.disabled = true;
+      }
+    }
+
+    selectorCita.addEventListener('change', () => {
+      ocultarMensaje();
+
+      const cita = citasDisponibles.find(
+        item => Number(item.id_cita) === Number(selectorCita.value)
+      );
+
+      mostrarResumen(cita);
+    });
+
+    formularioPago.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      ocultarMensaje();
+
+      const idCita = Number(selectorCita.value);
+
+      const metodoSeleccionado =
+        document.querySelector('input[name="metodoPago"]:checked');
+
+      if (!idCita) {
+        mostrarMensaje('Debes seleccionar una cita.', 'warning');
+        return;
+      }
+
+      if (!metodoSeleccionado) {
+        mostrarMensaje('Debes seleccionar un método de pago.', 'warning');
+        return;
+      }
+
+      const datosPago = {
+        id_cita: idCita,
+        metodo_pago: metodoSeleccionado.value
+      };
+
+      btnConfirmarPago.disabled = true;
+      btnConfirmarPago.textContent = 'Registrando pago...';
+
+      try {
+        const respuesta = await apiRequest('pagos', {
+          metodo: 'POST',
+          datos: datosPago
+        });
+
+        if (!respuesta.estado) {
+          throw new Error(respuesta.mensaje || 'No fue posible registrar el pago.');
+        }
+
+        mostrarMensaje(
+          'El pago fue registrado correctamente y se encuentra Pendiente de verificación.',
+          'success'
+        );
+
+        formularioPago.reset();
+        mostrarResumen(null);
+
+        await cargarCitasDisponibles(false);
+
+      } catch (error) {
+        mostrarMensaje(
+          error.message || 'Ocurrió un error al registrar el pago.',
+          'danger'
+        );
+
+      } finally {
+        btnConfirmarPago.disabled = false;
+        btnConfirmarPago.innerHTML =
+          '<i class="bi bi-check-circle"></i> Registrar Pago';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', cargarCitasDisponibles);
+  </script>
 </body>
 </html>
