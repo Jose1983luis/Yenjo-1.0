@@ -1,0 +1,7 @@
+# Desactivar listado de directorios
+Options -Indexes
+
+# Impedir la ejecución de archivos PHP
+<FilesMatch "\.(php|php[0-9]?|phtml|phar)$">
+    Require all denied
+</FilesMatch>

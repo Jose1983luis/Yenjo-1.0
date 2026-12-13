@@ -41,6 +41,125 @@
     Cargando...
     </h2>
 
+    <!-- Indicadores exclusivos del Administrador -->
+    <section id="seccionIndicadores" class="d-none mt-5 mb-5">
+
+      <h3 class="titulo-principal mb-4">
+        Resumen Administrativo
+      </h3>
+
+      <!-- Indicadores principales -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+
+        <div class="col">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <i class="bi bi-people icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">Usuarios</h5>
+            <h3 id="totalUsuarios" class="card-dashboard-titulo">0</h3>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <i class="bi bi-person-check icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">Clientes</h5>
+            <h3 id="totalClientes" class="card-dashboard-titulo">0</h3>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <i class="bi bi-scissors icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">Servicios</h5>
+            <h3 id="totalServicios" class="card-dashboard-titulo">0</h3>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <i class="bi bi-calendar-check icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">Total de citas</h5>
+            <h3 id="totalCitas" class="card-dashboard-titulo">0</h3>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Próximas citas -->
+      <div class="row mt-4">
+        <div class="col-12">
+          <div class="card card-dashboard shadow-sm p-4">
+            <i class="bi bi-calendar-event icono-dashboard"></i>
+            <h5 class="card-dashboard-titulo mt-3">
+              Próximas citas
+            </h5>
+            <h3 id="proximasCitas" class="card-dashboard-titulo">0</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resúmenes de citas y pagos -->
+      <div class="row g-4 mt-2">
+
+        <div class="col-md-6">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <h5 class="card-dashboard-titulo mb-3">
+              <i class="bi bi-calendar3 me-2"></i>
+              Citas por estado
+            </h5>
+            <div id="resumenCitas">
+              Cargando información...
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card card-dashboard shadow-sm p-4 h-100">
+            <h5 class="card-dashboard-titulo mb-3">
+              <i class="bi bi-cash-stack me-2"></i>
+              Pagos por estado
+            </h5>
+            <div id="resumenPagos">
+              Cargando información...
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Resumen económico -->
+      <div class="row mt-4">
+        <div class="col-12">
+          <div class="card card-dashboard shadow-sm p-4">
+            <h5 class="card-dashboard-titulo mb-4">
+              <i class="bi bi-wallet2 me-2"></i>
+              Resumen económico
+            </h5>
+
+            <div class="row g-4">
+
+              <div class="col-md-4">
+                <p class="card-dashboard-texto">Total de pagos</p>
+                <h4 id="cantidadPagos" class="card-dashboard-titulo">0</h4>
+              </div>
+
+              <div class="col-md-4">
+                <p class="card-dashboard-texto">Valor pagado</p>
+                <h4 id="valorPagado" class="card-dashboard-titulo">$0</h4>
+              </div>
+
+              <div class="col-md-4">
+                <p class="card-dashboard-texto">Valor pendiente</p>
+                <h4 id="valorPendiente" class="card-dashboard-titulo">$0</h4>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
     <div class="row row-cols-1 row-cols-md-2 g-4">
       <!-- Opción Perfil -->
       <div class="col">
@@ -153,18 +272,118 @@ document.addEventListener('DOMContentLoaded', function () {
 
     cargarBienvenida();
 
-  // Mostrar gestión de pagos únicamente al administrador.
-const opcionGestionPagos = document.getElementById('opcionGestionPagos');
+  // Cargar indicadores y opciones administrativas.
+  const opcionGestionPagos = document.getElementById('opcionGestionPagos');
+  const seccionIndicadores = document.getElementById('seccionIndicadores');
 
-apiRequest('dashboard')
-  .then(respuesta => {
-    if (respuesta.estado === true) {
+  async function cargarDashboardAdministrativo() {
+
+    try {
+
+      const respuesta = await apiRequest('dashboard');
+
+      if (respuesta.estado !== true || !respuesta.datos) {
+        throw new Error('No fue posible obtener los indicadores.');
+      }
+
+      const datos = respuesta.datos;
+
+      // Mostrar las opciones exclusivas del Administrador.
       opcionGestionPagos.classList.remove('d-none');
+      seccionIndicadores.classList.remove('d-none');
+
+      // Indicadores principales.
+      document.getElementById('totalUsuarios').textContent =
+        datos.total_usuarios;
+
+      document.getElementById('totalClientes').textContent =
+        datos.total_clientes;
+
+      document.getElementById('totalServicios').textContent =
+        datos.total_servicios;
+
+      document.getElementById('totalCitas').textContent =
+        datos.total_citas;
+
+      document.getElementById('proximasCitas').textContent =
+        datos.proximas_citas;
+
+      // Formato de moneda colombiana.
+      const formatoMoneda = new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      });
+
+      // Citas agrupadas por estado.
+      const resumenCitas = document.getElementById('resumenCitas');
+
+      resumenCitas.replaceChildren();
+
+      if (datos.citas_por_estado.length > 0) {
+
+        datos.citas_por_estado.forEach(cita => {
+
+          const fila = document.createElement('p');
+          fila.className = 'card-dashboard-texto mb-2';
+          fila.textContent = `${cita.estado}: ${cita.cantidad}`;
+
+          resumenCitas.appendChild(fila);
+
+        });
+
+      } else {
+
+        resumenCitas.textContent = 'No hay citas registradas.';
+
+      }
+
+      // Pagos agrupados por estado.
+      const resumenPagos = document.getElementById('resumenPagos');
+
+      resumenPagos.replaceChildren();
+
+      if (datos.pagos_por_estado.length > 0) {
+
+        datos.pagos_por_estado.forEach(pago => {
+
+          const fila = document.createElement('p');
+          fila.className = 'card-dashboard-texto mb-2';
+
+          fila.textContent =
+            `${pago.estado}: ${pago.cantidad} - ${formatoMoneda.format(Number(pago.valor_total))}`;
+
+          resumenPagos.appendChild(fila);
+
+        });
+
+      } else {
+
+        resumenPagos.textContent = 'No hay pagos registrados.';
+
+      }
+
+      // Resumen económico.
+      const resumenEconomico = datos.resumen_pagos;
+
+      document.getElementById('cantidadPagos').textContent =
+        resumenEconomico.total_pagos;
+
+      document.getElementById('valorPagado').textContent =
+        formatoMoneda.format(Number(resumenEconomico.valor_pagado));
+
+      document.getElementById('valorPendiente').textContent =
+        formatoMoneda.format(Number(resumenEconomico.valor_pendiente));
+
+    } catch (error) {
+
+      console.error('Error al cargar el Dashboard administrativo:', error);
+
     }
-  })
-  .catch(error => {
-    console.log('La opción de gestión administrativa no está disponible.');
-  });
+
+  }
+
+  cargarDashboardAdministrativo();
 
   // Cerrar sesión.
   const botonCerrarSesion = document.getElementById('btnCerrarSesion');

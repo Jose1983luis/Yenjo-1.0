@@ -12,6 +12,8 @@ require_once __DIR__ . '/../controllers/CitaController.php';
 require_once __DIR__ . '/../controllers/PagoController.php';
 require_once __DIR__ . '/../controllers/DashboardController.php';
 require_once __DIR__ . '/../controllers/PerfilController.php';
+require_once __DIR__ . '/../controllers/ContactoController.php';
+require_once __DIR__ . '/../middleware/RateLimitMiddleware.php';
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 $recurso = $_GET['recurso'] ?? null;
@@ -243,8 +245,18 @@ elseif ($metodo === 'GET' && $recurso === 'usuarios') {
     $controller = new PerfilController($conexion);
     $controller->actualizarPerfil();
 
-    } else {
-        echo json_encode([
-            'mensaje' => 'API REST de YENJO 1.0 funcionando correctamente'
-        ]);
+    } elseif ($metodo === 'POST' && $recurso === 'contacto') {
+
+    if (!RateLimitMiddleware::verificar()) {
+        exit;
     }
+
+    $controller = new ContactoController();
+    $controller->enviarMensaje();
+    }
+
+    else {
+    echo json_encode([
+        'mensaje' => 'API REST de YENJO 1.0 funcionando correctamente'
+    ]);
+}

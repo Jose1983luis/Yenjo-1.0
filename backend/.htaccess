@@ -1,0 +1,12 @@
+
+# Bloquear el acceso directo a todos los archivos PHP
+# de backend, excepto el punto de entrada de la API.
+
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+
+# Permitir exclusivamente el punto de entrada de la API.
+<Files "index.php">
+    Require all granted
+</Files>

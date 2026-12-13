@@ -1,0 +1,22 @@
+
+# ==========================================
+# SEGURIDAD GENERAL - YENJO 1.0
+# ==========================================
+
+# Deshabilitar listado de directorios
+Options -Indexes
+
+# Proteger archivos ocultos y variables de entorno
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Proteger archivos de configuración y dependencias
+<FilesMatch "^(composer\.(json|lock)|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# Proteger archivos de respaldo y temporales
+<FilesMatch "\.(bak|old|orig|save|swp|tmp|log)$">
+    Require all denied
+</FilesMatch>
