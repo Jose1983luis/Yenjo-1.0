@@ -120,24 +120,47 @@ class PerfilController
             return;
         }
 
-        if ($this->usuario->correoExisteParaOtroUsuario($correo, $idUsuario)) {
-            http_response_code(409);
+        // Validar que el teléfono contenga exactamente 10 números.
+        if (!preg_match('/^[0-9]{10}$/', $telefono)) {
+            http_response_code(400);
 
             echo json_encode([
                 'estado' => false,
-                'mensaje' => 'El correo electrónico ya está registrado por otro usuario.'
+                'mensaje' => 'El teléfono debe contener exactamente 10 números.'
             ]);
 
             return;
         }
+        try {
 
-        $actualizado = $this->usuario->actualizarPerfil(
-            $idUsuario,
-            $nombre,
-            $apellido,
-            $correo,
-            $telefono
-        );
+            $actualizado = $this->usuario->actualizarPerfil(
+                $idUsuario,
+                $nombre,
+                $apellido,
+                $correo,
+                $telefono
+            );
+
+        } catch (PDOException $error) {
+
+            // Detectar correo electrónico duplicado.
+            if (
+                $error->getCode() === '23000' &&
+                isset($error->errorInfo[1]) &&
+                $error->errorInfo[1] === 1062
+            ) {
+                http_response_code(409);
+
+                echo json_encode([
+                    'estado' => false,
+                    'mensaje' => 'El correo electrónico ya está registrado por otro usuario.'
+                ]);
+
+                return;
+            }
+
+            throw $error;
+        }
 
         if (!$actualizado) {
             http_response_code(500);

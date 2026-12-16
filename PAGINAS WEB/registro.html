@@ -209,6 +209,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 formulario.reset();
 
+                // Redirigir al inicio de sesión después de mostrar el mensaje.
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
             } else {
 
                 mostrarMensaje(
@@ -216,7 +221,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     'danger'
                 );
             }
-
         } catch (error) {
 
             console.error('Error en el registro:', error);
