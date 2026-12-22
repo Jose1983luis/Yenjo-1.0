@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../models/Autenticacion.php';
 
 class AutenticacionController
@@ -13,9 +14,7 @@ class AutenticacionController
 
     public function iniciarSesion(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+        iniciarSesionSegura();
         
         $datos = json_decode(file_get_contents('php://input'), true);
 
@@ -88,24 +87,21 @@ class AutenticacionController
 
     public function cerrarSesion(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+       iniciarSesionSegura();
 
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
             $parametros = session_get_cookie_params();
 
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $parametros['path'],
-                $parametros['domain'],
-                $parametros['secure'],
-                $parametros['httponly']
-            );
+            setcookie(session_name(), '', [
+                'expires' => time() - 42000,
+                'path' => $parametros['path'],
+                'domain' => $parametros['domain'],
+                'secure' => $parametros['secure'],
+                'httponly' => $parametros['httponly'],
+                'samesite' => $parametros['samesite'] ?? 'Lax'
+            ]);
         }
 
         session_destroy();

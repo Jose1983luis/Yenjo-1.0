@@ -13,14 +13,21 @@ class Cita
     public function obtenerTodos(): array
 {
     $sql = "SELECT
-                c.*,
+                c.id_cita,
+                c.id_cliente,
+                c.id_estilista,
+                c.id_servicio,
+                c.fecha,
+                c.hora,
+                c.observaciones,
+                c.estado,
                 s.nombre_servicio,
                 CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
             FROM cita c
             INNER JOIN servicio s
-                ON s.id_servicio = c.id_servicio
+            ON s.id_servicio = c.id_servicio
             INNER JOIN usuario u
-                ON u.id_usuario = c.id_estilista
+             ON u.id_usuario = c.id_estilista
             ORDER BY c.fecha DESC, c.hora DESC";
 
     $stmt = $this->conexion->prepare($sql);
@@ -32,7 +39,14 @@ class Cita
 public function obtenerPorCliente(int $idCliente): array
 {
     $sql = "SELECT
-            c.*,
+            c.id_cita,
+            c.id_cliente,
+            c.id_estilista,
+            c.id_servicio,
+            c.fecha,
+            c.hora,
+            c.observaciones,
+            c.estado,
             s.nombre_servicio,
             s.precio,
             CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
@@ -54,14 +68,21 @@ public function obtenerPorCliente(int $idCliente): array
 public function obtenerPorEstilista(int $idEstilista): array
 {
     $sql = "SELECT
-                c.*,
+                c.id_cita,
+                c.id_cliente,
+                c.id_estilista,
+                c.id_servicio,
+                c.fecha,
+                c.hora,
+                c.observaciones,
+                c.estado,
                 s.nombre_servicio,
                 CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
             FROM cita c
             INNER JOIN servicio s
-                ON s.id_servicio = c.id_servicio
+            ON s.id_servicio = c.id_servicio
             INNER JOIN usuario u
-                ON u.id_usuario = c.id_estilista
+            ON u.id_usuario = c.id_estilista
             WHERE c.id_estilista = :id_estilista
             ORDER BY c.fecha DESC, c.hora DESC";
 
@@ -75,14 +96,21 @@ public function obtenerPorEstilista(int $idEstilista): array
     public function obtenerPorId(int $id): array|false
     {
         $sql = "SELECT
-                    c.*,
+                    c.id_cita,
+                    c.id_cliente,
+                    c.id_estilista,
+                    c.id_servicio,
+                    c.fecha,
+                    c.hora,
+                    c.observaciones,
+                    c.estado,
                     s.nombre_servicio,
                     CONCAT(u.nombre, ' ', u.apellido) AS nombre_estilista
                 FROM cita c
                 INNER JOIN servicio s
-                    ON s.id_servicio = c.id_servicio
+                ON s.id_servicio = c.id_servicio
                 INNER JOIN usuario u
-                    ON u.id_usuario = c.id_estilista
+                ON u.id_usuario = c.id_estilista
                 WHERE c.id_cita = :id";
 
         $stmt = $this->conexion->prepare($sql);

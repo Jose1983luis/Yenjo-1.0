@@ -9,6 +9,7 @@
 
 # Archivos temporales y de respaldo
 *.log
+/backend/logs/
 *.tmp
 *.bak
 *.old

@@ -180,6 +180,12 @@ public function obtenerHorariosDisponibles(): void
         ]);
 
     } catch (PDOException $e) {
+
+        error_log(
+            'Error en CitaController::obtenerHorariosDisponibles(): ' .
+            $e->getMessage()
+        );
+
         http_response_code(500);
 
         echo json_encode([
@@ -306,13 +312,19 @@ $datos['estado'] = 'Programada';
         'estado' => false,
         'mensaje' => $e->getMessage()
     ]);
-} catch (PDOException $e) {
-    http_response_code(400);
-    echo json_encode([
-        'estado' => false,
-        'mensaje' => 'No fue posible crear la cita. Verifique los identificadores y los datos enviados.'
-    ]);
-}
+        } catch (PDOException $e) {
+
+            error_log(
+                'Error en CitaController::crear(): ' .
+                $e->getMessage()
+            );
+
+            http_response_code(400);
+            echo json_encode([
+                'estado' => false,
+                'mensaje' => 'No fue posible crear la cita. Verifique los identificadores y los datos enviados.'
+            ]);
+        }
     }
 
 public function actualizar(int $id): void
@@ -408,13 +420,17 @@ public function actualizar(int $id): void
                 'mensaje' => 'No fue posible actualizar la cita'
             ]);
         }
-    } catch (DomainException $e) {
-    http_response_code(409);
-    echo json_encode([
-        'estado' => false,
-        'mensaje' => $e->getMessage()
-    ]);
+        } catch (DomainException $e) {
+        http_response_code(409);
+        echo json_encode([
+            'estado' => false,
+            'mensaje' => $e->getMessage()
+        ]);
     } catch (PDOException $e) {
+        error_log(
+            'Error en CitaController::actualizar(): ' .
+            $e->getMessage()
+        );
         http_response_code(400);
         echo json_encode([
             'estado' => false,
@@ -474,6 +490,12 @@ public function eliminar(int $id): void
             ]);
         }
     } catch (PDOException $e) {
+
+        error_log(
+            'Error en CitaController::eliminar(): ' .
+            $e->getMessage()
+        );
+
         http_response_code(400);
         echo json_encode([
             'estado' => false,
@@ -564,6 +586,12 @@ public function cancelar(int $id): void
             ]);
         }
     } catch (Throwable $e) {
+
+        error_log(
+            'Error en CitaController::cancelar(): ' .
+            $e->getMessage()
+        );
+
         http_response_code(500);
         echo json_encode([
             'estado' => false,

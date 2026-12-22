@@ -129,6 +129,11 @@ public function crear(): void
             return;
         }
 
+        error_log(
+            'Error en ServicioController::crear(): ' .
+            $e->getMessage()
+        );
+
         http_response_code(500);
         echo json_encode([
             'estado' => false,
@@ -226,6 +231,11 @@ public function actualizar(int $id): void
             ]);
             return;
         }
+
+        error_log(
+            'Error en ServicioController::actualizar(): ' .
+            $e->getMessage()
+        );
 
         http_response_code(500);
         echo json_encode([

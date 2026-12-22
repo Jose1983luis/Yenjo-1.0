@@ -282,6 +282,11 @@ public function crear(): void
 
     } catch (PDOException $e) {
 
+        error_log(
+            'Error en PagoController::crear(): ' .
+            $e->getMessage()
+        );
+
         http_response_code(400);
         echo json_encode([
             'estado' => false,
@@ -365,7 +370,14 @@ if (($usuario['nombre_rol'] ?? '') !== 'Administrador') {
                   'mensaje' => 'No se encontró el pago para actualizar'
            ]);
          }
+
         } catch (PDOException $e) {
+
+            error_log(
+                'Error en PagoController::actualizar(): ' .
+                $e->getMessage()
+            );
+
             http_response_code(400);
             echo json_encode([
                 'estado' => false,

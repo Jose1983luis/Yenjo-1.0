@@ -131,6 +131,12 @@ class UsuarioController
     }
 
     // Otros errores de base de datos.
+
+    error_log(
+        'Error en UsuarioController::crear(): ' .
+        $error->getMessage()
+    );
+
     http_response_code(500);
 
     echo json_encode([

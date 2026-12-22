@@ -1,6 +1,6 @@
 
 <?php
-
+require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../models/Usuario.php';
 
 class PerfilController
@@ -17,9 +17,7 @@ class PerfilController
      */
     public function obtenerPerfil(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+        iniciarSesionSegura();
 
         if (!isset($_SESSION['usuario']['id_usuario'])) {
             http_response_code(401);
@@ -59,9 +57,7 @@ class PerfilController
      */
     public function actualizarPerfil(): void
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+        iniciarSesionSegura();
 
         if (!isset($_SESSION['usuario']['id_usuario'])) {
             http_response_code(401);

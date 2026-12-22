@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../config/error_handler.php';
+
 header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../controllers/AutenticacionController.php';

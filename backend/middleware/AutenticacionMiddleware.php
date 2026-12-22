@@ -1,13 +1,13 @@
 
 <?php
 
+require_once __DIR__ . '/../config/session.php';
+
 class AutenticacionMiddleware
 {
     public static function verificarSesion(): bool
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
+        iniciarSesionSegura();
 
         if (
             !isset($_SESSION['usuario']) ||

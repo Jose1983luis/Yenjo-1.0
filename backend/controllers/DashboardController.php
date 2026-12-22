@@ -100,6 +100,13 @@ class DashboardController
             ], JSON_UNESCAPED_UNICODE);
 
         } catch (PDOException $e) {
+
+            // Registrar el error técnico sin exponerlo al usuario.
+            error_log(
+                'Error en DashboardController::obtenerResumen(): ' .
+                $e->getMessage()
+            );
+
             http_response_code(500);
 
             echo json_encode([
