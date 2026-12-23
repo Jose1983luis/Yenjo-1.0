@@ -249,13 +249,18 @@ document.addEventListener('DOMContentLoaded', function () {
         const respuesta = await apiRequest('perfil');
 
         if (
-          respuesta.estado === true &&
-          respuesta.datos &&
-          respuesta.datos.nombre
+            respuesta.estado === true &&
+            respuesta.datos &&
+            respuesta.datos.nombre
         ) {
 
-          tituloBienvenida.textContent =
-            `¡Hola, ${respuesta.datos.nombre}!`;
+            tituloBienvenida.textContent =
+                `¡Hola, ${respuesta.datos.nombre}!`;
+
+            // Cargar indicadores únicamente para el Administrador.
+            if (Number(respuesta.datos.id_rol) === 1) {
+                await cargarDashboardAdministrativo();
+            }
 
         } else {
 
@@ -382,8 +387,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
   }
-
-  cargarDashboardAdministrativo();
 
   // Cerrar sesión.
   const botonCerrarSesion = document.getElementById('btnCerrarSesion');
